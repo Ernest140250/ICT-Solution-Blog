@@ -1,0 +1,53 @@
+ICT SOLUTIONS BLOG — FIREBASE PUBLISHING SETUP
+
+This upgrade adds email/password administrator sign-in and an online Firestore database. You must complete these steps before the admin dashboard can publish. The Firebase web configuration is not a password; database security comes from the rules below.
+
+A. CREATE A FIREBASE PROJECT (free Spark plan)
+1. On your phone or computer, open https://console.firebase.google.com/ and sign in with your Google account.
+2. Tap Add project. Name it ict-solutions-blog. Continue through the prompts. Google Analytics is optional; you can disable it.
+3. In the project overview, tap the Web icon (</>) to register a web app. Give it the name ICT Solutions Blog and register it.
+4. Firebase shows a config object with apiKey, authDomain, projectId, storageBucket, messagingSenderId and appId. Copy those values into firebase-config.js, replacing each PASTE... placeholder. Do not put your email password in this file.
+
+B. ENABLE ADMIN SIGN-IN
+1. In Firebase Console, open Build > Authentication > Get started.
+2. Open Sign-in method and enable Email/Password. Save.
+3. Open Users > Add user. Create the administrator using an email address you control and a strong password. Keep the password private.
+
+C. CREATE THE ONLINE DATABASE
+1. Open Build > Firestore Database > Create database.
+2. Choose production mode. Select a nearby region and create the database.
+3. Open the Rules tab and replace the rules with the following, changing admin@example.com to the exact email used in step B:
+
+ rules_version = '2';
+ service cloud.firestore {
+   match /databases/{database}/documents {
+     match /posts/{postId} {
+       allow read: if true;
+       allow create, update, delete: if request.auth != null && request.auth.token.email == 'admin@example.com';
+     }
+   }
+ }
+
+4. Tap Publish. These rules allow everyone to read public posts, but only the signed-in administrator email to create, edit or delete them. Do not use open write rules.
+
+D. UPLOAD THE UPGRADED FILES TO GITHUB
+Replace the existing files in your repository with the matching files from this package, preserving paths. Add the new files firebase-config.js, article.html and assets/js/admin-cloud.js. The package's assets/js/site.js and admin.html replace the old versions. Upload firebase-config.js only after you have pasted your Firebase web app config. Commit the changes, then wait for GitHub Pages to redeploy.
+
+E. TEST
+1. Open https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPOSITORY/admin.html
+2. Sign in using the administrator email and password you created in Firebase Authentication.
+3. Create a test post and tap Publish article.
+4. Open the public Blog page in another browser tab and refresh. The article should appear.
+
+NOTES
+- Firebase has a no-cost Spark plan with usage limits. Monitor usage in Firebase Console; no service is guaranteed unlimited.
+- Do not publish private personal information.
+- Keep the administrator password private. Do not share it in ChatGPT or screenshots.
+- If Firebase asks for billing to enable a feature, do not enable billing; stop and ask for help.
+- This setup uses Firebase Authentication and Firestore. It does not upload article images yet; articles are text-only in this first upgrade.
+
+
+IMPORTANT FINAL SECURITY CHECK
+Before using the dashboard, confirm that the email in your Firestore Rules is the
+same email address listed under Firebase Console > Authentication > Users.
+Do not leave the placeholder YOUR_ADMIN_EMAIL in the rules. Never share your password.
